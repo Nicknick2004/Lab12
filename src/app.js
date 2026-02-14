@@ -5,7 +5,7 @@ let cors = require('cors')
 const app = express()
 
 app.use(bodyParser.json())
-app.use(bodyParser.urlencoded({extended: true}))
+app.use(bodyParser.urlencoded({ extended: true }))
 app.use(cors())
 
 // ============================================
@@ -20,15 +20,20 @@ let coffees = [
 
 // เก็บข้อมูลผู้ใช้ (Users)
 let users = [
-    // สร้าง User ทดสอบไว้ 1 คน
-    { id: 1, email: 'admin@test.com', password: '123', name: 'Admin', lastname: 'System' } 
+    { id: 1, email: 'admin@test.com', password: '123', name: 'Admin', lastname: 'System' }
 ]
 
+// เก็บข้อมูล Blogs
+let blogs = [
+    { id: 1, title: 'Hello Blog', content: 'Test', status: 'saved' }
+]
+
+
 // ============================================
-// 🟡 ส่วนที่ 2: Authentication (Login / Register)
+// 🟡 ส่วนที่ 2: Authentication (Register / Login)
 // ============================================
 
-// 1. REGISTER: สมัครสมาชิก
+// REGISTER
 app.post('/register', function (req, res) {
     const { email, password, name, lastname } = req.body
 
@@ -37,7 +42,7 @@ app.post('/register', function (req, res) {
         return res.status(400).send({ error: 'อีเมลนี้ถูกใช้งานแล้ว' })
     }
 
-    let lastId = users.length > 0 ? users[users.length-1].id : 0
+    let lastId = users.length > 0 ? users[users.length - 1].id : 0
 
     const newUser = {
         id: lastId + 1,
@@ -51,7 +56,7 @@ app.post('/register', function (req, res) {
     res.send(newUser)
 })
 
-// 2. LOGIN: เข้าสู่ระบบ
+// LOGIN
 app.post('/login', function (req, res) {
     const { email, password } = req.body
 
@@ -66,6 +71,8 @@ app.post('/login', function (req, res) {
         token: 'mock-token-' + Date.now()
     })
 })
+
+
 
 // ============================================
 // 🟠 ส่วนที่ 3: Users Management (Admin)
@@ -83,7 +90,7 @@ app.get('/user/:userId', function (req, res) {
 
 app.post('/user', function (req, res) {
     let newUser = req.body
-    let lastId = users.length > 0 ? users[users.length-1].id : 0
+    let lastId = users.length > 0 ? users[users.length - 1].id : 0
     newUser.id = lastId + 1
     users.push(newUser)
     res.send(newUser)
@@ -122,9 +129,8 @@ app.get('/coffee/:coffeeId', function (req, res) {
 // POST: เพิ่มเมนูใหม่
 app.post('/coffee', function (req, res) {
     let newCoffee = req.body
-    let lastId = coffees.length > 0 ? coffees[coffees.length-1].id : 0
+    let lastId = coffees.length > 0 ? coffees[coffees.length - 1].id : 0
     newCoffee.id = lastId + 1
-    
     coffees.push(newCoffee)
     res.send(newCoffee)
 })
@@ -133,7 +139,6 @@ app.post('/coffee', function (req, res) {
 app.put('/coffee/:coffeeId', function (req, res) {
     let id = parseInt(req.params.coffeeId)
     let index = coffees.findIndex(c => c.id === id)
-    
     coffees[index] = { ...coffees[index], ...req.body }
     res.send(coffees[index])
 })
@@ -147,12 +152,53 @@ app.delete('/coffee/:coffeeId', function (req, res) {
 
 
 // ============================================
-// 🟣 หน้าแรก (แก้ Cannot GET /)
+// 🟤 ส่วนที่ 5: Blog Management
+// ============================================
+
+// GET: Blog ทั้งหมด
+app.get('/blogs', function (req, res) {
+    res.send(blogs)
+})
+
+// GET: Blog รายตัว
+app.get('/blog/:blogId', function (req, res) {
+    let id = parseInt(req.params.blogId)
+    let blog = blogs.find(b => b.id === id)
+    res.send(blog)
+})
+
+// POST: เพิ่ม Blog
+app.post('/blog', function (req, res) {
+    let newBlog = req.body
+    let lastId = blogs.length > 0 ? blogs[blogs.length - 1].id : 0
+    newBlog.id = lastId + 1
+    blogs.push(newBlog)
+    res.send(newBlog)
+})
+
+// PUT: แก้ไข Blog
+app.put('/blog/:blogId', function (req, res) {
+    let id = parseInt(req.params.blogId)
+    let index = blogs.findIndex(b => b.id === id)
+    blogs[index] = { ...blogs[index], ...req.body }
+    res.send(blogs[index])
+})
+
+// DELETE: ลบ Blog
+app.delete('/blog/:blogId', function (req, res) {
+    let id = parseInt(req.params.blogId)
+    blogs = blogs.filter(b => b.id !== id)
+    res.send({ status: 'ok' })
+})
+
+
+// ============================================
+// หน้าแรก
 // ============================================
 
 app.get('/', (req, res) => {
     res.send('Coffee Shop API is running...');
-});
+})
 
 
 // ============================================
